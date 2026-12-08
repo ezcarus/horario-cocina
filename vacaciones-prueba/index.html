@@ -613,7 +613,9 @@ function balance(p) {
 // ── Módulo Vacaciones (8/12/2026) ────────────────────────────────────────────
 // Se activa en Turnos → Módulos. El saldo sale solo de las casillas VAC y Festivo confirmadas del horario (el borrador no cuenta).
 const modVac = () => !!(db.modulos && db.modulos.vac);
-const cfgV = () => Object.assign({ dias: 30, fest: 14, modo: "nat", pierde: false, auto: true, festivos: [], zona: "madrid", cargados: [] }, db.vac || {});
+// Desde el 8/12/2026 «pierde el festivo» va encendido de serie (lo acordado con Ezequiel); los datos guardados antes se pasan a «Sí» una vez.
+function migrarPierde() { if (db.vac && !db.vac.pierdeV2) { db.vac.pierde = true; db.vac.pierdeV2 = 1; } }
+const cfgV = () => (migrarPierde(), Object.assign({ dias: 30, fest: 14, modo: "nat", pierde: true, auto: true, festivos: [], zona: "madrid", cargados: [] }, db.vac || {}));
 // Calendario de festivos del local (fechas «2026-04-03»). Con «pierde» activado, si alguien está de vacaciones
 // un día que es festivo en el calendario, pierde ese festivo: se le descuenta de sus festivos del año.
 // Festivos oficiales ya buscados (se cargan solos en el calendario del local; se pueden quitar o añadir más).
